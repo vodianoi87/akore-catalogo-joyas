@@ -10,6 +10,8 @@
   const cameraBox = document.querySelector('#camera-box');
   const cameraToggle = document.querySelector('#camera-toggle');
   const cameraSupport = document.querySelector('#camera-support');
+  const scanConfirmation = document.querySelector('#scan-confirmation');
+  const lastReadCode = document.querySelector('#last-read-code');
   let inventory = loadInventory();
   let stream = null;
   let detector = null;
@@ -19,6 +21,7 @@
   let lastScan = { code: '', time: 0 };
   let lastSeenAt = 0;
   let blankSince = 0;
+  let confirmationTimer = null;
 
   function loadInventory() {
     try {
@@ -43,6 +46,18 @@
     status.className = 'updated' + (type ? ' ' + type : '');
   }
 
+  function confirmScan(code) {
+    lastReadCode.textContent = code;
+    scanConfirmation.hidden = false;
+    cameraBox.classList.add('confirmed');
+    if (confirmationTimer) clearTimeout(confirmationTimer);
+    confirmationTimer = setTimeout(() => {
+      scanConfirmation.hidden = true;
+      cameraBox.classList.remove('confirmed');
+    }, 1700);
+    try { navigator.vibrate?.(70); } catch { /* La vibración no está disponible en todos los iPhone. */ }
+  }
+
   function addCode(value, source = 'Lectura') {
     const code = String(value).trim();
     if (!/^[\x21-\x7E]{1,80}$/.test(code)) {
@@ -55,6 +70,7 @@
     saveInventory();
     render();
     setStatus(existing ? code + ' · cantidad ' + existing.quantity : code + ' agregado al conteo', 'good');
+    if (source === 'Cámara') confirmScan(code);
     return true;
   }
 
@@ -83,19 +99,37 @@
       return;
     }
     try {
-      if ('BarcodeDetector' in window) {
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (window.ZXingBrowser?.BrowserMultiFormatReader && (isIOS || !('BarcodeDetector' in window))) {
+        const reader = new ZXingBrowser.BrowserMultiFormatReader();
+        zxingControls = await reader.decodeFromConstraints({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }, video, (result, error) => {
+          if (result) {
+            const code = result.getText();
+            const now = Date.now();
+            blankSince = 0;
+            if (code && code !== lastScan.code) {
+              lastScan = { code, time: now };
+              addCode(code, 'Cámara');
+            }
+          } else if (error?.name === 'NotFoundException') {
+            if (!blankSince) blankSince = Date.now();
+            if (Date.now() - blankSince > 650) lastScan.code = '';
+          }
+        });
+        stream = video.srcObject;
+      } else if ('BarcodeDetector' in window) {
         const formats = await BarcodeDetector.getSupportedFormats();
         const preferred = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'codabar'];
         const supported = preferred.filter(format => formats.includes(format));
         detector = new BarcodeDetector({ formats: supported.length ? supported : formats });
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
         video.srcObject = stream;
         await video.play();
         detecting = true;
         detectLoop();
       } else if (window.ZXingBrowser?.BrowserMultiFormatReader) {
         const reader = new ZXingBrowser.BrowserMultiFormatReader();
-        zxingControls = await reader.decodeFromConstraints({ audio: false, video: { facingMode: { ideal: 'environment' } } }, video, (result, error) => {
+        zxingControls = await reader.decodeFromConstraints({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } }, video, (result, error) => {
           if (result) {
             const code = result.getText();
             const now = Date.now();
@@ -107,7 +141,7 @@
             }
           } else if (error?.name === 'NotFoundException') {
             if (!blankSince) blankSince = Date.now();
-            if (Date.now() - blankSince > 700) lastScan.code = '';
+            if (Date.now() - blankSince > 650) lastScan.code = '';
           }
         });
         stream = video.srcObject;
@@ -118,7 +152,7 @@
       cameraBox.classList.add('active');
       cameraToggle.textContent = 'Cerrar cámara';
       cameraToggle.classList.add('stop');
-      cameraSupport.textContent = 'Apunta al código; cuenta una lectura cada vez';
+      cameraSupport.textContent = 'Centra el código completo; retira y vuelve a mostrar para repetirlo';
       setStatus('Cámara activa · centra un código de barras');
     } catch (error) {
       stopCamera();
@@ -145,7 +179,7 @@
         }
       } else {
         if (!blankSince) blankSince = now;
-        if (now - blankSince > 700) lastScan.code = '';
+        if (now - blankSince > 650) lastScan.code = '';
       }
     } catch { /* Espera el siguiente fotograma si la cámara aún está ajustando foco. */ }
     if (detecting) scanFrame = requestAnimationFrame(detectLoop);
