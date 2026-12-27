@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ee">
+  <meta name="description" content="Herramienta privada de conteo para el inventario de productos AKORE.">
+  <title>Inventario | AKORE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="inventory.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html" aria-label="AKORE, volver al catálogo"><img src="assets/akore-logo.png" alt="AKORE"><span>Evoluciona contigo</span></a>
+    <a class="back-link" href="index.html">← Volver al catálogo</a>
+  </header>
+  <main class="page">
+    <div class="intro"><div class="eyebrow"><span></span> AKORE · HERRAMIENTA INTERNA</div><h1>Conteo de <em>inventario.</em></h1><p>Escanea cada producto. Si vuelves a leer el mismo código, su cantidad aumenta automáticamente.</p></div>
+    <section class="workspace" aria-label="Conteo de inventario">
+      <div class="scan-panel">
+        <div class="panel-heading"><div><span class="step">01</span><h2>Leer productos</h2></div><span class="camera-note">En iPhone, abre la página por HTTPS</span></div>
+        <div class="camera-box" id="camera-box">
+          <video id="camera" playsinline muted aria-label="Vista de la cámara"></video>
+          <div class="camera-placeholder" id="camera-placeholder"><span class="scan-icon">▦</span><span>Activa la cámara y centra un código de barras</span></div>
+          <div class="scan-frame" aria-hidden="true"><i></i></div>
+        </div>
+        <div class="camera-actions"><button class="button primary" id="camera-toggle" type="button">Abrir cámara</button><span id="camera-support" class="support-note"></span></div>
+        <div class="divider"><span>o ingresa el código</span></div>
+        <form id="manual-form" class="manual-form"><label for="manual-code">Código de barras</label><div class="manual-row"><input id="manual-code" name="code" type="text" inputmode="text" autocomplete="off" placeholder="Ej. 7701234567890" required><button class="button secondary" type="submit">Agregar</button></div></form>
+        <p class="privacy-note">El conteo se guarda en este navegador. El CSV incluye códigos y cantidades, y se puede abrir en Excel.</p>
+      </div>
+      <section class="list-panel" aria-labelledby="list-title">
+        <div class="panel-heading list-heading"><div><span class="step">02</span><h2 id="list-title">Productos contados</h2></div><button class="text-button" id="clear-button" type="button">Vaciar conteo</button></div>
+        <div class="stats"><div><strong id="total-units">0</strong><span>unidades</span></div><div><strong id="unique-codes">0</strong><span>códigos únicos</span></div></div>
+        <div class="list-tools"><label class="search"><span aria-hidden="true">⌕</span><input id="filter" type="search" placeholder="Buscar código" aria-label="Buscar código"></label><button class="button export" id="export-button" type="button" disabled>↓ Descargar CSV</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Código de barras</th><th class="quantity-head">Cantidad</th><th><span class="sr-only">Acciones</span></th></tr></thead><tbody id="inventory-list"></tbody></table><div class="empty-state" id="empty-state"><span>▦</span><strong>Aún no hay productos</strong><span>Los códigos que leas aparecerán aquí.</span></div></div>
+        <p class="updated" id="status" role="status" aria-live="polite">Listo para iniciar el conteo</p>
+      </section>
+    </section>
+    <aside class="notice"><span>i</span><p><strong>Antes de actualizar Zoho:</strong> descarga el CSV y revisa el conteo. Esta página registra códigos y cantidades; no modifica Zoho.</p></aside>
+  </main>
+  <script src="https://unpkg.com/@zxing/browser@0.2.1"></script>
+  <script src="inventory.js"></script>
+</body>
+</html>
