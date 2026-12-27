@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="inventory.css">
+  <link rel="stylesheet" href="inventory.css?v=20261227-scan-feedback">
 </head>
 <body>
   <header class="topbar">
@@ -25,6 +25,7 @@
           <video id="camera" playsinline muted aria-label="Vista de la cámara"></video>
           <div class="camera-placeholder" id="camera-placeholder"><span class="scan-icon">▦</span><span>Activa la cámara y centra un código de barras</span></div>
           <div class="scan-frame" aria-hidden="true"><i></i></div>
+          <div class="scan-confirmation" id="scan-confirmation" role="status" aria-live="polite" hidden><span aria-hidden="true">✓</span><div><strong>Código leído</strong><code id="last-read-code"></code></div></div>
         </div>
         <div class="camera-actions"><button class="button primary" id="camera-toggle" type="button">Abrir cámara</button><span id="camera-support" class="support-note"></span></div>
         <div class="divider"><span>o ingresa el código</span></div>
@@ -42,6 +43,6 @@
     <aside class="notice"><span>i</span><p><strong>Antes de actualizar Zoho:</strong> descarga el CSV y revisa el conteo. Esta página registra códigos y cantidades; no modifica Zoho.</p></aside>
   </main>
   <script src="https://unpkg.com/@zxing/browser@0.2.1"></script>
-  <script src="inventory.js"></script>
+  <script src="inventory.js?v=20261227-scan-feedback"></script>
 </body>
 </html>
